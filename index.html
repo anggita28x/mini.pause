@@ -1,0 +1,2082 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>mini.pause — Your Little Pause in a Cup</title>
+  <link rel="icon" href="./assets/mini-pause-logo.jpg" type="image/jpeg" />
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Fonts: Inter & Fraunces -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            blush: 'rgb(var(--blush) / <alpha-value>)',
+            pink: 'rgb(var(--pink) / <alpha-value>)',
+            rose: 'rgb(var(--rose) / <alpha-value>)',
+            mint: 'rgb(var(--mint) / <alpha-value>)',
+            sage: 'rgb(var(--sage) / <alpha-value>)',
+            matcha: 'rgb(var(--matcha) / <alpha-value>)',
+            deep: 'rgb(var(--deep) / <alpha-value>)',
+            charcoal: 'rgb(var(--charcoal) / <alpha-value>)',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Fraunces', 'Georgia', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --blush: 255 242 246;
+      --pink: 248 220 232;
+      --rose: 165 50 94;
+      --mint: 237 246 238;
+      --sage: 200 222 203;
+      --matcha: 55 104 72;
+      --deep: 32 77 55;
+      --charcoal: 38 59 49;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background-color: #fff;
+      color: rgb(var(--charcoal));
+      -webkit-tap-highlight-color: transparent;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgb(var(--blush));
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgb(var(--sage));
+      border-radius: 9999px;
+    }
+    .fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+    .slide-up {
+      animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .slide-in-right {
+      animation: slideInRight 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideInRight {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-pink selection:text-deep">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-pink">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <a href="#top" class="flex items-center gap-2.5 min-w-0">
+        <img
+          src="./assets/mini-pause-logo.jpg"
+          alt=""
+          width="48"
+          height="48"
+          class="h-12 w-12 rounded-xl object-contain shrink-0 sm:h-14 sm:w-14"
+        />
+        <div class="min-w-0">
+          <h1 id="brand-name" class="font-display font-bold text-lg sm:text-xl text-charcoal tracking-tight leading-none truncate">mini.pause</h1>
+          <p id="brand-tagline" class="text-[11px] text-charcoal/65 truncate mt-0.5">Your Little Pause in a Cup</p>
+        </div>
+      </a>
+
+      <!-- Cart Button -->
+      <button
+        id="open-cart-btn"
+        type="button"
+        aria-label="Buka keranjang pesanan"
+        class="relative inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-deep text-white text-sm font-semibold shadow-sm hover:bg-matcha active:scale-95 transition-all shrink-0"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+          <path d="M3 6h18" />
+          <path d="M16 10a4 4 0 0 1-8 0" />
+        </svg>
+        <span class="hidden sm:inline">Keranjang</span>
+        <span id="cart-count-badge" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-pink text-deep text-xs font-bold">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top" class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 pb-24">
+    <!-- Featured Drink -->
+    <section class="pt-5 sm:pt-8 pb-4">
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-pink via-blush to-mint text-deep p-5 sm:p-8 border border-pink">
+        <div class="pointer-events-none absolute -right-16 -bottom-32 w-80 h-80 rounded-full border border-white/80 bg-pink/40"></div>
+
+        <div class="relative flex items-center justify-between gap-3 sm:gap-8">
+          <div class="max-w-lg">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-white text-rose mb-2.5">
+              Best Seller
+            </div>
+            <h2 id="hero-name" class="font-display text-2xl sm:text-3xl md:text-4xl font-bold leading-tight tracking-tight">Ubi Matcha Latte</h2>
+            <p class="mt-2 text-xs sm:text-sm text-charcoal leading-relaxed">
+              <span id="hero-description"></span> <span id="hero-price" class="font-semibold text-deep whitespace-nowrap"></span>
+            </p>
+            <div class="mt-4 sm:mt-5 flex flex-wrap items-center gap-2.5">
+              <button
+                id="hero-quick-order-btn"
+                type="button"
+                class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full bg-deep text-white text-xs sm:text-sm font-bold shadow-sm hover:bg-matcha active:scale-95 transition-all"
+              >
+                <span>Pesan Sekarang</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14" />
+                  <path d="m12 5 7 7-7 7" />
+                </svg>
+              </button>
+              <a
+                href="#menu"
+                class="inline-flex items-center px-3.5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-deep hover:bg-white transition-colors"
+              >
+                Lihat Semua Menu
+              </a>
+            </div>
+          </div>
+
+          <!-- Featured Cup Photo -->
+          <div class="w-24 h-28 sm:w-36 sm:h-40 shrink-0 rounded-2xl bg-[#EFECE8] p-1 border border-white overflow-hidden flex items-center justify-center shadow-sm">
+            <div id="hero-cup-art" class="w-full h-full"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="store-hours-title" class="mb-7 flex flex-col gap-2 rounded-2xl border border-sage bg-mint px-3 py-3 sm:flex-row sm:items-center sm:gap-8 sm:px-5">
+      <h2 id="store-hours-title" class="font-display text-base font-bold text-deep">Opening Hours</h2>
+      <dl class="grid flex-1 grid-cols-3 gap-2 text-[11px] sm:text-sm">
+        <div>
+          <dt class="font-semibold text-deep">Monday–Friday</dt>
+          <dd>08:00–22:00</dd>
+        </div>
+        <div>
+          <dt class="font-semibold text-deep">Saturday</dt>
+          <dd>08:00–16:00</dd>
+        </div>
+        <div>
+          <dt class="font-semibold text-deep">Sunday</dt>
+          <dd>By request</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- Menu Section -->
+    <section id="menu" class="scroll-mt-20">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3.5 mb-5">
+        <div>
+          <h3 class="font-display text-2xl font-bold text-deep">Menu Minuman</h3>
+          <p class="text-xs sm:text-sm text-charcoal/65 mt-0.5">Pilih minuman favoritmu untuk atur susu, gula, es & add-on.</p>
+        </div>
+
+        <!-- Category Filter Tabs -->
+        <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Menu Grid -->
+      <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="border-t border-pink bg-blush">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-charcoal/60">
+      <p id="footer-brand">© 2026 mini.pause — Your Little Pause in a Cup.</p>
+      <p>Pickup & Delivery • Order langsung via WhatsApp</p>
+    </div>
+  </footer>
+
+  <!-- Floating Mobile Cart Bar -->
+  <div id="floating-cart-bar" class="fixed bottom-4 left-4 right-4 z-20 sm:hidden hidden">
+    <button
+      id="floating-cart-btn"
+      type="button"
+      class="w-full flex items-center justify-between px-5 py-3.5 rounded-2xl bg-deep text-white shadow-lg active:scale-[0.98] transition-transform"
+    >
+      <div class="flex items-center gap-2.5">
+        <span id="floating-cart-count" class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-pink text-deep text-xs font-bold">0</span>
+        <span class="text-sm font-semibold">Lihat Keranjang</span>
+      </div>
+      <span id="floating-cart-total" class="text-sm font-bold">Rp 0</span>
+    </button>
+  </div>
+
+  <!-- Drink Customization Bottom-Sheet / Modal -->
+  <div id="drink-modal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center">
+    <div id="drink-modal-backdrop" class="absolute inset-0 bg-charcoal/45 backdrop-blur-[2px] fade-in"></div>
+    <div class="relative w-full sm:max-w-lg max-h-[92vh] bg-blush rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden slide-up border border-sage/70">
+      <!-- Modal Header -->
+      <div class="flex items-start justify-between gap-3 p-5 pb-3.5 bg-white border-b border-sage/60">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <div id="modal-drink-art" class="w-16 h-16 rounded-2xl bg-[#EFECE8] border border-sage/70 flex items-center justify-center shrink-0 p-1 overflow-hidden"></div>
+          <div class="min-w-0">
+            <span id="modal-drink-category" class="text-[11px] font-semibold uppercase tracking-wider text-matcha"></span>
+            <h4 id="modal-drink-name" class="font-display text-lg sm:text-xl font-bold text-charcoal leading-snug truncate"></h4>
+            <p id="modal-drink-base-price" class="text-xs font-semibold text-deep mt-0.5"></p>
+          </div>
+        </div>
+        <button
+          id="close-drink-modal-btn"
+          type="button"
+          aria-label="Tutup pilihan minuman"
+          class="p-2 rounded-full text-charcoal/60 hover:text-charcoal hover:bg-sage/40 transition-colors shrink-0"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Scrollable Options -->
+      <div class="p-5 space-y-5 overflow-y-auto flex-1">
+        <p id="modal-drink-desc" class="text-xs sm:text-sm text-charcoal/75 leading-relaxed"></p>
+
+        <!-- Milk Option -->
+        <div id="milk-section">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-charcoal/70 mb-2">Pilihan Susu (Milk)</label>
+          <div id="option-milk" class="grid grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- Cloud Add-on -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-charcoal/70 mb-2">Cloud</label>
+          <div id="option-addon" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- Sugar Level -->
+        <div id="sugar-section">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-charcoal/70 mb-2">Level Gula (Sugar)</label>
+          <div id="option-sugar" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        </div>
+
+        <!-- Ice Level -->
+        <div id="ice-section">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-charcoal/70 mb-2">Level Es (Ice)</label>
+          <div id="option-ice" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- Optional Note -->
+        <div>
+          <label for="modal-note-input" class="block text-xs font-semibold uppercase tracking-wider text-charcoal/70 mb-2">
+            Catatan Tambahan (Opsional)
+          </label>
+          <input
+            id="modal-note-input"
+            type="text"
+            placeholder="Contoh: Tolong pisah es, Extra creamy..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sage text-sm text-charcoal placeholder:text-charcoal/40 focus:outline-none focus:ring-2 focus:ring-matcha/40 focus:border-matcha"
+          />
+        </div>
+      </div>
+
+      <!-- Modal Footer: Quantity + Live Rupiah Total Button -->
+      <div class="p-4 sm:p-5 bg-white border-t border-sage/70 flex items-center gap-3">
+        <div class="inline-flex items-center rounded-full border border-sage bg-blush p-1 shrink-0">
+          <button
+            id="modal-qty-minus"
+            type="button"
+            aria-label="Kurangi jumlah"
+            class="w-8 h-8 rounded-full flex items-center justify-center text-charcoal hover:bg-sage/50 active:scale-95 transition"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/></svg>
+          </button>
+          <span id="modal-qty-value" class="w-8 text-center text-sm font-bold text-charcoal">1</span>
+          <button
+            id="modal-qty-plus"
+            type="button"
+            aria-label="Tambah jumlah"
+            class="w-8 h-8 rounded-full flex items-center justify-center text-charcoal hover:bg-sage/50 active:scale-95 transition"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          </button>
+        </div>
+
+        <button
+          id="add-to-order-btn"
+          type="button"
+          class="flex-1 flex items-center justify-center px-4 py-3 rounded-full bg-deep text-white text-xs sm:text-sm font-semibold shadow-sm hover:bg-matcha active:scale-[0.98] transition-all"
+        >
+          <span id="modal-add-btn-text">Tambah ke Keranjang — Rp 0</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-over Cart Drawer -->
+  <div id="cart-drawer" class="fixed inset-0 z-40 hidden justify-end">
+    <div id="cart-drawer-backdrop" class="absolute inset-0 bg-charcoal/45 backdrop-blur-[2px] fade-in"></div>
+    <aside class="relative w-full max-w-md h-full bg-blush shadow-2xl flex flex-col slide-in-right border-l border-sage/70">
+      <!-- Drawer Header -->
+      <div class="flex items-center justify-between px-5 py-4 bg-white border-b border-sage/70">
+        <div>
+          <h4 class="font-display text-xl font-bold text-charcoal">Keranjang Pesanan</h4>
+          <p class="text-xs text-charcoal/60">Cek pesananmu lalu kirim ke WhatsApp mini.pause</p>
+        </div>
+        <button
+          id="close-cart-btn"
+          type="button"
+          aria-label="Tutup keranjang"
+          class="p-2 rounded-full text-charcoal/60 hover:text-charcoal hover:bg-sage/40 transition-colors"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Drawer Body -->
+      <div class="flex-1 overflow-y-auto px-5 py-4 space-y-6">
+        <!-- Empty State -->
+        <div id="cart-empty-state" class="py-12 text-center">
+          <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-pink flex items-center justify-center text-deep">
+            <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 11h16a1 1 0 0 1 1 1c0 4.4-3.6 8-8 8h-2c-4.4 0-8-3.6-8-8a1 1 0 0 1 1-1Z" />
+              <path d="M9 7c1-1.5 2-1.5 3 0s2 1.5 3 0" />
+            </svg>
+          </div>
+          <p class="font-semibold text-charcoal">Keranjang masih kosong</p>
+          <p class="text-xs text-charcoal/60 mt-1">Pilih minuman dari menu untuk mulai memesan.</p>
+        </div>
+
+        <!-- Cart Items List -->
+        <div id="cart-items-list" class="space-y-3 hidden"></div>
+
+        <!-- Checkout Details Form -->
+        <form id="checkout-form" class="space-y-4 pt-4 border-t border-sage/80 hidden" novalidate>
+          <h5 class="font-display font-semibold text-base text-charcoal">Detail Pemesan</h5>
+
+          <!-- Customer Name -->
+          <div>
+            <label for="customer-name" class="block text-xs font-semibold text-charcoal/80 mb-1.5">
+              Nama Pemesan <span class="text-red-600">*</span>
+            </label>
+            <input
+              id="customer-name"
+              type="text"
+              required
+              placeholder="Masukkan namamu"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sage text-sm text-charcoal placeholder:text-charcoal/40 focus:outline-none focus:ring-2 focus:ring-matcha/40 focus:border-matcha"
+            />
+            <p id="name-error" class="hidden text-xs text-red-600 mt-1">Mohon isi nama pemesan terlebih dahulu.</p>
+          </div>
+
+          <!-- Order Type Toggle: Pickup vs Delivery -->
+          <div>
+            <label class="block text-xs font-semibold text-charcoal/80 mb-1.5">Metode Pengambilan (Order Type)</label>
+            <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-sage/40">
+              <button
+                type="button"
+                data-order-type="Pickup"
+                class="order-type-btn py-2 rounded-lg text-xs font-semibold bg-white text-deep shadow-sm transition-all"
+              >
+                Pickup
+              </button>
+              <button
+                type="button"
+                data-order-type="Delivery"
+                class="order-type-btn py-2 rounded-lg text-xs font-semibold text-charcoal/70 hover:text-charcoal transition-all"
+              >
+                Delivery
+              </button>
+            </div>
+          </div>
+
+          <!-- Pickup Details -->
+          <div>
+            <label id="fulfillment-label" for="fulfillment-input" class="block text-xs font-semibold text-charcoal/80 mb-1.5">
+              Pickup time or note (optional)
+            </label>
+            <input
+              id="fulfillment-input"
+              type="text"
+              placeholder="Example: Pick up at 16:30"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sage text-sm text-charcoal placeholder:text-charcoal/40 focus:outline-none focus:ring-2 focus:ring-matcha/40 focus:border-matcha"
+            />
+          </div>
+
+          <!-- Payment Method Toggle: QRIS vs Bank Transfer -->
+          <div>
+            <label class="block text-xs font-semibold text-charcoal/80 mb-1.5">Metode Pembayaran (Payment)</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                data-payment="QRIS"
+                class="payment-btn py-2.5 px-3 rounded-xl text-xs font-semibold border border-deep bg-deep/10 text-deep transition-all"
+              >
+                QRIS
+              </button>
+              <button
+                type="button"
+                data-payment="Bank Transfer"
+                class="payment-btn py-2.5 px-3 rounded-xl text-xs font-semibold border border-sage bg-white text-charcoal/75 hover:border-matcha transition-all"
+              >
+                Bank Transfer
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Drawer Footer -->
+      <div id="cart-footer" class="hidden px-5 py-4 bg-white border-t border-sage/70 space-y-3">
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-charcoal/70 font-medium">Subtotal</span>
+          <span id="cart-subtotal" class="font-display text-xl font-bold text-charcoal">Rp 0</span>
+        </div>
+        <button
+          id="send-wa-btn"
+          type="button"
+          class="w-full flex items-center justify-center gap-2 py-3.5 px-5 rounded-full bg-deep text-white text-sm font-semibold shadow-sm hover:bg-matcha active:scale-[0.98] transition-all"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z" />
+          </svg>
+          <span id="checkout-btn-label">Buat QRIS &amp; Checkout</span>
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- WhatsApp Order Preview Modal -->
+  <div id="wa-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div id="wa-modal-backdrop" class="absolute inset-0 bg-charcoal/50 backdrop-blur-[2px] fade-in"></div>
+    <div class="relative w-full max-w-md bg-white rounded-3xl shadow-2xl border border-sage/70 overflow-hidden slide-up flex flex-col max-h-[88vh]">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-sage/60 bg-blush">
+        <div>
+          <h4 class="font-display text-lg font-bold text-charcoal">Ringkasan Pesanan</h4>
+          <p class="text-xs text-charcoal/65">Salin atau langsung kirim format pesanan ke WhatsApp.</p>
+        </div>
+        <button
+          id="close-wa-modal-btn"
+          type="button"
+          aria-label="Tutup ringkasan pesanan"
+          class="p-2 rounded-full text-charcoal/60 hover:text-charcoal hover:bg-sage/40 transition-colors"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto flex-1">
+        <pre id="wa-message-preview" class="whitespace-pre-wrap font-sans text-xs sm:text-sm leading-relaxed text-charcoal bg-blush border border-sage/80 rounded-2xl p-4"></pre>
+      </div>
+
+      <div class="p-4 border-t border-sage/60 bg-white flex flex-col sm:flex-row gap-2.5">
+        <button
+          id="copy-wa-btn"
+          type="button"
+          class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full border border-sage bg-blush text-charcoal text-xs sm:text-sm font-semibold hover:bg-sage/40 active:scale-95 transition-all"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+          </svg>
+          <span id="copy-wa-label">Copy Pesanan</span>
+        </button>
+        <a
+          id="open-wa-link"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-deep text-white text-xs sm:text-sm font-semibold shadow-sm hover:bg-matcha active:scale-95 transition-all"
+        >
+          <span>Kirim ke WhatsApp mini.pause</span>
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 17 17 7" />
+            <path d="M7 7h10v10" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Static-to-Dynamic QRIS Modal (Zero Backend / No Midtrans) -->
+  <div id="qris-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div id="qris-modal-backdrop" class="absolute inset-0 bg-charcoal/55 backdrop-blur-[2px] fade-in"></div>
+    <div class="relative w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-sage/70 overflow-hidden slide-up flex flex-col max-h-[92vh]">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-sage/60 bg-blush">
+        <div class="min-w-0">
+          <h4 class="font-display text-lg font-bold text-charcoal">Scan QRIS &amp; Bayar</h4>
+          <p id="qris-order-id" class="text-[11px] font-mono text-charcoal/65 truncate"></p>
+        </div>
+        <button
+          id="close-qris-modal-btn"
+          type="button"
+          aria-label="Tutup pembayaran QRIS"
+          class="p-2 rounded-full text-charcoal/60 hover:text-charcoal hover:bg-sage/40 transition-colors"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto flex-1 space-y-4 text-center">
+        <div>
+          <p class="text-xs text-charcoal/65">Nominal otomatis terkunci di QRIS</p>
+          <p id="qris-amount" class="font-display text-2xl font-bold text-deep mt-0.5">Rp 0</p>
+          <p id="qris-merchant-name" class="text-[11px] font-semibold text-matcha mt-0.5 hidden"></p>
+        </div>
+
+        <!-- QR Render Area -->
+        <div id="qris-canvas-wrap" class="mx-auto w-64 h-64 rounded-2xl bg-white border border-sage p-4 flex items-center justify-center shadow-sm">
+          <div id="qris-canvas" class="w-full h-full flex items-center justify-center"></div>
+          <p id="qris-empty-hint" class="hidden text-xs text-charcoal/60 leading-relaxed px-2">
+            Tempel string <strong>QRIS statis</strong> di bawah untuk langsung mengubahnya menjadi QRIS dengan nominal otomatis.
+          </p>
+        </div>
+
+        <p id="qris-error-box" class="hidden text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2 text-left"></p>
+
+        <div class="flex flex-col gap-2 pt-1">
+          <button
+            id="qris-download-btn"
+            type="button"
+            class="hidden w-full py-2.5 px-4 rounded-full border border-sage bg-blush text-charcoal text-xs font-semibold hover:bg-sage/40 active:scale-95 transition-all"
+          >
+            Download Gambar QRIS
+          </button>
+          <a
+            id="qris-confirm-wa-link"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-deep text-white text-xs sm:text-sm font-semibold shadow-sm hover:bg-matcha active:scale-95 transition-all"
+          >
+            <span>Sudah Bayar — Kirim ke WhatsApp</span>
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 17 17 7" />
+              <path d="M7 7h10v10" />
+            </svg>
+          </a>
+          <p class="text-[11px] text-charcoal/55 leading-relaxed">
+            Setelah scan &amp; bayar, klik tombol di atas lalu lampirkan screenshot bukti bayar di WhatsApp.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-charcoal text-white text-xs font-medium shadow-lg"></div>
+
+  <script>
+// Pure-JS, zero-dependency QR Code generator (Byte mode, ECC Level L/M, Versions 1..15)
+// Works 100% offline & inside Canvas/iframes with zero external CDN requests.
+const MiniQR = (function () {
+  // Total codewords & ECC codewords per block for Level L (versions 1..15)
+  // Format: [version]: [dataCW, ecCWPerBlock, numBlocks]
+  const V_L = {
+    1: [19, 7, 1],
+    2: [34, 10, 1],
+    3: [55, 15, 1],
+    4: [80, 20, 1],
+    5: [108, 26, 1],
+    6: [136, 18, 2],
+    7: [156, 20, 2],
+    8: [194, 24, 2],
+    9: [232, 30, 2],
+    10: [274, 18, 4],
+    11: [324, 20, 4],
+    12: [370, 24, 4],
+    13: [428, 26, 4],
+    14: [461, 30, 4],
+    15: [523, 22, 6],
+  };
+
+  // Alignment pattern center positions per version
+  const ALIGN = {
+    1: [],
+    2: [6, 18],
+    3: [6, 22],
+    4: [6, 26],
+    5: [6, 30],
+    6: [6, 34],
+    7: [6, 22, 38],
+    8: [6, 24, 42],
+    9: [6, 26, 46],
+    10: [6, 28, 50],
+    11: [6, 30, 54],
+    12: [6, 32, 58],
+    13: [6, 34, 62],
+    14: [6, 26, 46, 66],
+    15: [6, 26, 48, 70],
+  };
+
+  // GF(256) exp/log tables with primitive polynomial 0x11D
+  const EXP = new Uint8Array(512);
+  const LOG = new Uint8Array(256);
+  let x = 1;
+  for (let i = 0; i < 255; i++) {
+    EXP[i] = x;
+    LOG[x] = i;
+    x <<= 1;
+    if (x & 256) x ^= 0x11d;
+  }
+  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+  function gfMul(a, b) {
+    return a === 0 || b === 0 ? 0 : EXP[LOG[a] + LOG[b]];
+  }
+
+  function polyMul(p, q) {
+    const out = new Uint8Array(p.length + q.length - 1);
+    for (let i = 0; i < p.length; i++) {
+      for (let j = 0; j < q.length; j++) {
+        out[i + j] ^= gfMul(p[i], q[j]);
+      }
+    }
+    return out;
+  }
+
+  function rsGenerator(degree) {
+    let g = new Uint8Array([1]);
+    for (let i = 0; i < degree; i++) {
+      g = polyMul(g, new Uint8Array([1, EXP[i]]));
+    }
+    return g;
+  }
+
+  function rsEncode(data, ecLen) {
+    const gen = rsGenerator(ecLen);
+    const buf = new Uint8Array(data.length + ecLen);
+    buf.set(data);
+    for (let i = 0; i < data.length; i++) {
+      const coef = buf[i];
+      if (coef !== 0) {
+        for (let j = 0; j < gen.length; j++) {
+          buf[i + j] ^= gfMul(gen[j], coef);
+        }
+      }
+    }
+    return buf.slice(data.length);
+  }
+
+  function bchFormat(data5) {
+    let d = data5 << 10;
+    const G = 0x537;
+    for (let i = 14; i >= 10; i--) {
+      if ((d >> i) & 1) d ^= G << (i - 10);
+    }
+    return ((data5 << 10) | d) ^ 0x5412;
+  }
+
+  function bchVersion(ver) {
+    let d = ver << 12;
+    const G = 0x1f25;
+    for (let i = 17; i >= 12; i--) {
+      if ((d >> i) & 1) d ^= G << (i - 12);
+    }
+    return (ver << 12) | d;
+  }
+
+  function pickVersion(byteLen) {
+    for (let v = 1; v <= 15; v++) {
+      const capBits = V_L[v][0] * 8;
+      const lenBits = v < 10 ? 8 : 16;
+      if (4 + lenBits + byteLen * 8 <= capBits) return v;
+    }
+    throw new Error('Data QRIS terlalu panjang.');
+  }
+
+  function encodeData(bytes, ver) {
+    const [dataCW, ecCW, numBlocks] = V_L[ver];
+    const bits = [];
+    const push = (val, n) => {
+      for (let i = n - 1; i >= 0; i--) bits.push((val >> i) & 1);
+    };
+    push(0b0100, 4); // Byte mode
+    push(bytes.length, ver < 10 ? 8 : 16);
+    for (const b of bytes) push(b, 8);
+    const totalBits = dataCW * 8;
+    const term = Math.min(4, totalBits - bits.length);
+    push(0, term);
+    while (bits.length % 8 !== 0) bits.push(0);
+
+    const codewords = [];
+    for (let i = 0; i < bits.length; i += 8) {
+      let b = 0;
+      for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+      codewords.push(b);
+    }
+    const pads = [0xec, 0x11];
+    let p = 0;
+    while (codewords.length < dataCW) {
+      codewords.push(pads[p++ % 2]);
+    }
+
+    // Split into blocks (note: versions 1..13, 15 in V_L have equal block sizes except v14: 461/4)
+    const shortLen = Math.floor(dataCW / numBlocks);
+    const longCount = dataCW % numBlocks;
+    const dataBlocks = [];
+    const ecBlocks = [];
+    let offset = 0;
+    for (let b = 0; b < numBlocks; b++) {
+      const len = shortLen + (b >= numBlocks - longCount ? 1 : 0);
+      const blk = Uint8Array.from(codewords.slice(offset, offset + len));
+      offset += len;
+      dataBlocks.push(blk);
+      ecBlocks.push(rsEncode(blk, ecCW));
+    }
+
+    // Interleave data codewords, then EC codewords
+    const out = [];
+    const maxDataLen = shortLen + (longCount > 0 ? 1 : 0);
+    for (let i = 0; i < maxDataLen; i++) {
+      for (let b = 0; b < numBlocks; b++) {
+        if (i < dataBlocks[b].length) out.push(dataBlocks[b][i]);
+      }
+    }
+    for (let i = 0; i < ecCW; i++) {
+      for (let b = 0; b < numBlocks; b++) out.push(ecBlocks[b][i]);
+    }
+    return out;
+  }
+
+  function makeMatrix(ver) {
+    const size = ver * 4 + 17;
+    const m = Array.from({ length: size }, () => new Int8Array(size).fill(-1));
+    const fixed = Array.from({ length: size }, () => new Uint8Array(size));
+
+    const set = (r, c, v) => {
+      if (r < 0 || c < 0 || r >= size || c >= size) return;
+      m[r][c] = v ? 1 : 0;
+      fixed[r][c] = 1;
+    };
+
+    const finder = (r0, c0) => {
+      for (let r = -1; r <= 7; r++) {
+        for (let c = -1; c <= 7; c++) {
+          const inOuter = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+          const border = r === 0 || r === 6 || c === 0 || c === 6;
+          const core = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+          set(r0 + r, c0 + c, inOuter && (border || core));
+        }
+      }
+    };
+    finder(0, 0);
+    finder(0, size - 7);
+    finder(size - 7, 0);
+
+    // Timing patterns
+    for (let i = 8; i < size - 8; i++) {
+      if (!fixed[6][i]) set(6, i, i % 2 === 0);
+      if (!fixed[i][6]) set(i, 6, i % 2 === 0);
+    }
+
+    // Alignment patterns
+    const pos = ALIGN[ver];
+    for (const r of pos) {
+      for (const c of pos) {
+        if ((r <= 8 && c <= 8) || (r <= 8 && c >= size - 9) || (r >= size - 9 && c <= 8)) continue;
+        for (let dr = -2; dr <= 2; dr++) {
+          for (let dc = -2; dc <= 2; dc++) {
+            const dark = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
+            set(r + dr, c + dc, dark);
+          }
+        }
+      }
+    }
+
+    // Dark module
+    set(4 * ver + 9, 8, 1);
+
+    // Reserve format info areas
+    for (let i = 0; i < 9; i++) {
+      if (i !== 6) {
+        fixed[8][i] = 1;
+        fixed[i][8] = 1;
+      }
+    }
+    for (let i = 0; i < 8; i++) {
+      fixed[8][size - 1 - i] = 1;
+      if (i < 7) fixed[size - 1 - i][8] = 1;
+    }
+
+    // Reserve version info areas (v7+)
+    if (ver >= 7) {
+      const vb = bchVersion(ver);
+      for (let i = 0; i < 18; i++) {
+        const bit = (vb >> i) & 1;
+        const r = Math.floor(i / 3);
+        const c = size - 11 + (i % 3);
+        set(r, c, bit);
+        set(c, r, bit);
+      }
+    }
+
+    return { m, fixed, size };
+  }
+
+  function placeData(m, fixed, size, codewords) {
+    const bits = [];
+    for (const cw of codewords) {
+      for (let i = 7; i >= 0; i--) bits.push((cw >> i) & 1);
+    }
+    let idx = 0;
+    let up = true;
+    for (let col = size - 1; col >= 1; col -= 2) {
+      if (col === 6) col--;
+      for (let i = 0; i < size; i++) {
+        const r = up ? size - 1 - i : i;
+        for (let k = 0; k < 2; k++) {
+          const c = col - k;
+          if (!fixed[r][c]) {
+            m[r][c] = idx < bits.length ? bits[idx++] : 0;
+          }
+        }
+      }
+      up = !up;
+    }
+  }
+
+  function writeFormat(m, size, mask) {
+    const fmt = bchFormat((0b01 << 3) | mask); // 01 = ECC Level L
+    // ISO/IEC 18004 format info placement (bit 0 = LSB, bit 14 = MSB)
+    for (let i = 0; i <= 5; i++) m[8][i] = (fmt >> (14 - i)) & 1;
+    m[8][7] = (fmt >> 8) & 1;
+    m[8][8] = (fmt >> 7) & 1;
+    m[7][8] = (fmt >> 6) & 1;
+    for (let i = 9; i < 15; i++) m[14 - i][8] = (fmt >> (14 - i)) & 1;
+
+    for (let i = 0; i < 7; i++) m[size - 1 - i][8] = (fmt >> i) & 1;
+    for (let i = 7; i < 15; i++) m[8][size - 15 + i] = (fmt >> i) & 1;
+  }
+
+  function applyMask(baseM, fixed, size, mask) {
+    const m = baseM.map((row) => new Int8Array(row));
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        if (fixed[r][c]) continue;
+        let inv = false;
+        if (mask === 0) inv = (r + c) % 2 === 0;
+        else if (mask === 1) inv = r % 2 === 0;
+        else if (mask === 2) inv = c % 3 === 0;
+        else if (mask === 3) inv = (r + c) % 3 === 0;
+        else if (mask === 4) inv = (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+        else if (mask === 5) inv = ((r * c) % 2) + ((r * c) % 3) === 0;
+        else if (mask === 6) inv = (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+        else if (mask === 7) inv = (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+        if (inv) m[r][c] ^= 1;
+      }
+    }
+    writeFormat(m, size, mask);
+    return m;
+  }
+
+  function encode(text) {
+    const bytes = new TextEncoder().encode(String(text));
+    const ver = pickVersion(bytes.length);
+    const codewords = encodeData(bytes, ver);
+    const { m, fixed, size } = makeMatrix(ver);
+    placeData(m, fixed, size, codewords);
+    // Use mask 2 (clean alternating balance, fast & reliable)
+    const finalM = applyMask(m, fixed, size, 0);
+    return { matrix: finalM, size, version: ver };
+  }
+
+  function renderToCanvas(container, text, targetPx = 228, quietModules = 4) {
+    const { matrix, size } = encode(text);
+    const totalMods = size + quietModules * 2;
+    const scale = Math.max(2, Math.floor(targetPx / totalMods));
+    const canvas = document.createElement('canvas');
+    canvas.width = totalMods * scale;
+    canvas.height = totalMods * scale;
+    canvas.style.width = '100%';
+    canvas.style.height = '100%';
+    canvas.style.imageRendering = 'pixelated';
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#000000';
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        if (matrix[r][c]) {
+          ctx.fillRect((c + quietModules) * scale, (r + quietModules) * scale, scale, scale);
+        }
+      }
+    }
+    container.innerHTML = '';
+    container.appendChild(canvas);
+    return canvas;
+  }
+
+  return { encode, renderToCanvas };
+})();
+
+    /**
+     * =========================================================================
+     *  EDITABLE STORE CONFIG — Ubah menu, harga, stok & nomor WhatsApp di sini
+     * =========================================================================
+     */
+    const CONFIG = {
+      BRAND_NAME: 'mini.pause',
+      TAGLINE: 'Your Little Pause in a Cup',
+      // GANTI dengan nomor WhatsApp aktif (format internasional tanpa '+' atau spasi, contoh: '6281234567890')
+      WHATSAPP_NUMBER: '6287776593995',
+      // TEMPEL URL Web App Google Apps Script di sini agar setiap pesanan otomatis tercatat ke Google Sheets
+      GOOGLE_SHEET_WEBHOOK_URL: 'https://script.google.com/macros/s/AKfycbwCxidgAjoerkyrUA4iOW7O2FAIUYoMPgzlrKSUf0HuRb89lFfb3LAM1KimWFaHIfZW/exec',
+      // String QRIS statis resmi Mini.Pause, Makanan (NMID: ID1026652981196)
+      STATIC_QRIS: '00020101021126570011ID.DANA.WWW011893600915303756246602090375624660303UMI51440014ID.CO.QRIS.WWW0215ID10266529811960303UMI5204581253033605802ID5919Mini.Pause, Makanan6015Kota Jakarta Ti6105134306304EE5B',
+
+      CATEGORIES: ['All', 'Matcha', 'Hojicha'],
+
+      ADDONS: {
+        milks: [
+          { label: 'Fresh Milk', priceDelta: 0 },
+          { label: 'Oat Milk', priceDelta: 2000 },
+        ],
+        clouds: [
+          { label: 'Ubi Cloud', priceDelta: 2000 },
+          { label: 'Strawberry Cloud', priceDelta: 2000 },
+        ],
+        sugars: [
+          'Normal (100%)',
+          'Less Sugar (70%)',
+          'Half Sugar (50%)',
+          'No Sugar (0%)',
+        ],
+        ices: ['Normal Ice', 'Less Ice', 'No Ice'],
+      },
+
+      MENU_ITEMS: [
+        {
+          id: 'ubi-matcha-latte',
+          name: 'Ubi Matcha Latte',
+          category: 'Matcha',
+          price: 37000,
+          badge: 'Terlaris',
+          inStock: true,
+          image: './assets/ubi-matcha-latte.jpg',
+          description: 'Premium matcha, cold-whisked and blended with purple sweet potato and milk over ice.',
+          cupType: '3-layer',
+          layers: {
+            top: '#3A5A40',    // Vibrant ceremonial matcha green
+            middle: '#F7F4EC', // Creamy milk
+            bottom: '#7E5A9B', // Sweet purple potato paste
+          },
+        },
+        {
+          id: 'strawberry-matcha-latte',
+          name: 'Strawberry Matcha Latte',
+          category: 'Matcha',
+          price: 36000,
+          badge: '',
+          inStock: true,
+          image: './assets/strawberry-matcha-latte.jpg',
+          description: 'Premium matcha, cold-whisked and blended with strawberry and milk over ice.',
+          cupType: '3-layer',
+          layers: {
+            top: '#3A5A40',    // Vibrant matcha green
+            middle: '#F7F4EC', // Creamy milk
+            bottom: '#B83344', // Ruby strawberry compote
+          },
+        },
+        {
+          id: 'matcha-latte',
+          name: 'Matcha Latte',
+          category: 'Matcha',
+          price: 30000,
+          badge: 'Terlaris',
+          inStock: true,
+          image: './assets/matcha-latte.jpg',
+          description: 'Premium matcha, cold-whisked and blended with milk over ice.',
+          cupType: '2-layer',
+          layers: {
+            top: '#3A5A40',    // Vibrant matcha green
+            bottom: '#F7F4EC', // Creamy milk
+          },
+        },
+        {
+          id: 'ubi-hojicha-latte',
+          name: 'Ubi Hojicha Latte',
+          category: 'Hojicha',
+          price: 38000,
+          badge: 'New',
+          inStock: true,
+          image: './assets/ubi-hojicha-latte.jpg',
+          description: 'Premium hojicha, cold-whisked and blended with purple sweet potato and milk over ice.',
+          cupType: '3-layer',
+          layers: {
+            top: '#5C4033',    // Roasted hojicha brown
+            middle: '#F7F4EC', // Creamy milk
+            bottom: '#7E5A9B', // Sweet purple potato paste
+          },
+        },
+        {
+          id: 'hojicha-latte',
+          name: 'Hojicha Latte',
+          category: 'Hojicha',
+          price: 31000,
+          badge: '',
+          inStock: true,
+          image: './assets/hojicha-latte.jpg',
+          description: 'Premium hojicha, cold-whisked and blended with milk over ice.',
+          cupType: '2-layer',
+          layers: {
+            top: '#5C4033',    // Roasted hojicha brown
+            bottom: '#F7F4EC', // Creamy milk
+          },
+        },
+      ],
+    };
+
+    /**
+     * Format angka ke Rupiah Indonesia, contoh: 66000 -> "Rp 66.000"
+     */
+    function formatRupiah(amount) {
+      return 'Rp ' + Number(amount || 0).toLocaleString('id-ID');
+    }
+
+    /**
+     * Custom cup illustrations with layered drinks and the mini.pause sticker.
+     */
+    function createCupIllustration(item) {
+      if (item.image) {
+        return `
+          <img
+            src="${item.image}"
+            alt="${item.name}"
+            loading="lazy"
+            class="w-full h-full object-contain object-center select-none"
+          />
+        `;
+      }
+      if (item.cupType === 'tub') {
+        return `
+          <svg viewBox="0 0 110 110" class="w-full h-full" aria-hidden="true">
+            <!-- Clear small 50gr sauce tub -->
+            <path d="M24 38 L86 38 L78 82 C77 86 73.5 89 69.5 89 L40.5 89 C36.5 89 33 86 32 82 Z" fill="#FFFFFF" stroke="rgb(var(--sage))" stroke-width="2"/>
+            <!-- Swirled purple ubi paste inside -->
+            <path d="M26 42 Q40 33 55 37 Q70 32 84 42 L77 81 C76.4 84.5 73.5 87 70 87 L40 87 C36.5 87 33.6 84.5 33 81 Z" fill="${item.layers.bottom}" />
+            <path d="M32 43 Q46 36 58 41 Q70 37 78 44 Q64 49 52 45 Q40 49 32 43 Z" fill="${item.layers.top}" />
+            <!-- Clear rim -->
+            <ellipse cx="55" cy="38" rx="32" ry="5" fill="none" stroke="rgb(var(--sage))" stroke-width="2"/>
+          </svg>
+        `;
+      }
+
+      let liquidMarkup = '';
+      if (item.cupType === '3-layer') {
+        liquidMarkup = `
+          <!-- Bottom paste / compote layer -->
+          <path d="M31 73 Q55 70 79 73 L76 89 C75.4 93 72 96 68 96 L42 96 C38 96 34.6 93 34 89 Z" fill="${item.layers.bottom}" />
+          <!-- Middle creamy milk layer -->
+          <path d="M28 50 L82 50 L79 74 Q66 77 55 73 Q44 77 31 74 Z" fill="${item.layers.middle}" />
+          <!-- Top matcha / hojicha layer -->
+          <path d="M25.5 30 L84.5 30 L82 51 Q68 55 55 50 Q42 55 28 51 Z" fill="${item.layers.top}" />
+        `;
+      } else if (item.cupType === '2-layer') {
+        liquidMarkup = `
+          <!-- Bottom creamy milk layer -->
+          <path d="M28.5 54 L81.5 54 L76 89 C75.4 93 72 96 68 96 L42 96 C38 96 34.6 93 34 89 Z" fill="${item.layers.bottom}" />
+          <!-- Top matcha / hojicha layer -->
+          <path d="M25.5 30 L84.5 30 L81.5 55 Q68 59 55 54 Q42 59 28.5 55 Z" fill="${item.layers.top}" />
+        `;
+      } else {
+        // Swirl (Ubi Haze)
+        liquidMarkup = `
+          <!-- Top creamy fresh milk with purple swirls -->
+          <path d="M25.5 30 L84.5 30 L80 68 L30 68 Z" fill="${item.layers.top}" />
+          <!-- Purple ubi paste bottom + marble swirl -->
+          <path d="M29 64 Q44 58 56 66 Q68 59 81 65 L76 89 C75.4 93 72 96 68 96 L42 96 C38 96 34.6 93 34 89 Z" fill="${item.layers.bottom}" />
+          <path d="M35 55 Q46 50 53 57 Q44 61 35 55 Z" fill="${item.layers.bottom}" opacity="0.55" />
+          <path d="M60 48 Q70 44 75 51 Q66 55 60 48 Z" fill="${item.layers.bottom}" opacity="0.45" />
+        `;
+      }
+
+      return `
+        <svg viewBox="0 0 110 110" class="w-full h-full" aria-hidden="true">
+          <!-- Clear wide-mouth iced cup silhouette -->
+          <path d="M24 26 L86 26 L77 90 C76.3 94.5 72.5 98 68 98 L42 98 C37.5 98 33.7 94.5 33 90 Z" fill="#FFFFFF" stroke="rgb(var(--sage))" stroke-width="2.2" />
+          ${liquidMarkup}
+          <!-- Translucent ice cubes -->
+          <rect x="34" y="34" width="12" height="10" rx="2.5" transform="rotate(-8 34 34)" fill="#FFFFFF" fill-opacity="0.32" />
+          <rect x="63" y="35" width="12" height="10" rx="2.5" transform="rotate(9 63 35)" fill="#FFFFFF" fill-opacity="0.3" />
+          <!-- Clear dome/flat lid rim -->
+          <rect x="21" y="21" width="68" height="5.5" rx="2.75" fill="rgb(var(--mint))" stroke="rgb(var(--sage))" stroke-width="1.8" />
+          <path d="M32 21 C34 15 76 15 78 21" fill="none" stroke="rgb(var(--sage))" stroke-width="1.6" />
+
+          <!-- Brand sticker -->
+          <rect x="38" y="47" width="34" height="34" rx="2" fill="#FFFFFF" stroke="rgb(var(--sage))" stroke-width="1" />
+          <image href="./assets/mini-pause-logo.jpg" x="40" y="49" width="30" height="30" />
+        </svg>
+      `;
+    }
+
+    // Application State
+    const state = {
+      activeCategory: 'All',
+      cart: [],
+      selectedDrink: null,
+      modal: {
+        milkIndex: 0,
+        selectedClouds: [],
+        sugar: 'Normal (100%)',
+        ice: 'Normal Ice',
+        quantity: 1,
+        note: '',
+      },
+      checkout: {
+        orderType: 'Pickup',
+        payment: 'QRIS',
+      },
+    };
+
+    // Cached DOM References
+    const el = {
+      brandName: document.getElementById('brand-name'),
+      brandTagline: document.getElementById('brand-tagline'),
+      footerBrand: document.getElementById('footer-brand'),
+      heroCupArt: document.getElementById('hero-cup-art'),
+      heroPrice: document.getElementById('hero-price'),
+      heroQuickOrderBtn: document.getElementById('hero-quick-order-btn'),
+      categoryTabs: document.getElementById('category-tabs'),
+      menuGrid: document.getElementById('menu-grid'),
+      cartCountBadge: document.getElementById('cart-count-badge'),
+      floatingCartBar: document.getElementById('floating-cart-bar'),
+      floatingCartBtn: document.getElementById('floating-cart-btn'),
+      floatingCartCount: document.getElementById('floating-cart-count'),
+      floatingCartTotal: document.getElementById('floating-cart-total'),
+      openCartBtn: document.getElementById('open-cart-btn'),
+      closeCartBtn: document.getElementById('close-cart-btn'),
+      cartDrawer: document.getElementById('cart-drawer'),
+      cartDrawerBackdrop: document.getElementById('cart-drawer-backdrop'),
+      cartEmptyState: document.getElementById('cart-empty-state'),
+      cartItemsList: document.getElementById('cart-items-list'),
+      checkoutForm: document.getElementById('checkout-form'),
+      cartFooter: document.getElementById('cart-footer'),
+      cartSubtotal: document.getElementById('cart-subtotal'),
+      customerName: document.getElementById('customer-name'),
+      nameError: document.getElementById('name-error'),
+      fulfillmentLabel: document.getElementById('fulfillment-label'),
+      fulfillmentInput: document.getElementById('fulfillment-input'),
+      sendWaBtn: document.getElementById('send-wa-btn'),
+      // Drink modal
+      drinkModal: document.getElementById('drink-modal'),
+      drinkModalBackdrop: document.getElementById('drink-modal-backdrop'),
+      closeDrinkModalBtn: document.getElementById('close-drink-modal-btn'),
+      modalDrinkArt: document.getElementById('modal-drink-art'),
+      modalDrinkCategory: document.getElementById('modal-drink-category'),
+      modalDrinkName: document.getElementById('modal-drink-name'),
+      modalDrinkBasePrice: document.getElementById('modal-drink-base-price'),
+      modalDrinkDesc: document.getElementById('modal-drink-desc'),
+      optionMilk: document.getElementById('option-milk'),
+      optionAddon: document.getElementById('option-addon'),
+      optionSugar: document.getElementById('option-sugar'),
+      optionIce: document.getElementById('option-ice'),
+      modalNoteInput: document.getElementById('modal-note-input'),
+      modalQtyMinus: document.getElementById('modal-qty-minus'),
+      modalQtyPlus: document.getElementById('modal-qty-plus'),
+      modalQtyValue: document.getElementById('modal-qty-value'),
+      modalAddBtnText: document.getElementById('modal-add-btn-text'),
+      addToOrderBtn: document.getElementById('add-to-order-btn'),
+      // WhatsApp preview modal
+      waModal: document.getElementById('wa-modal'),
+      waModalBackdrop: document.getElementById('wa-modal-backdrop'),
+      closeWaModalBtn: document.getElementById('close-wa-modal-btn'),
+      waMessagePreview: document.getElementById('wa-message-preview'),
+      copyWaBtn: document.getElementById('copy-wa-btn'),
+      copyWaLabel: document.getElementById('copy-wa-label'),
+      openWaLink: document.getElementById('open-wa-link'),
+      checkoutBtnLabel: document.getElementById('checkout-btn-label'),
+      qrisModal: document.getElementById('qris-modal'),
+      qrisModalBackdrop: document.getElementById('qris-modal-backdrop'),
+      closeQrisModalBtn: document.getElementById('close-qris-modal-btn'),
+      qrisOrderId: document.getElementById('qris-order-id'),
+      qrisAmount: document.getElementById('qris-amount'),
+      qrisMerchantName: document.getElementById('qris-merchant-name'),
+      qrisCanvas: document.getElementById('qris-canvas'),
+      qrisEmptyHint: document.getElementById('qris-empty-hint'),
+      qrisErrorBox: document.getElementById('qris-error-box'),
+      qrisDownloadBtn: document.getElementById('qris-download-btn'),
+      qrisConfirmWaLink: document.getElementById('qris-confirm-wa-link'),
+      toast: document.getElementById('toast'),
+    };
+
+    let toastTimer = null;
+    function showToast(message) {
+      el.toast.textContent = message;
+      el.toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.toast.classList.add('hidden');
+      }, 2200);
+    }
+
+    function initBrandAndHero() {
+      document.title = `${CONFIG.BRAND_NAME} — ${CONFIG.TAGLINE}`;
+      el.brandName.textContent = CONFIG.BRAND_NAME;
+      el.brandTagline.textContent = CONFIG.TAGLINE;
+      el.footerBrand.textContent = `© ${new Date().getFullYear()} ${CONFIG.BRAND_NAME} — ${CONFIG.TAGLINE}.`;
+
+      const featuredDrink = CONFIG.MENU_ITEMS.find((d) => d.id === 'ubi-matcha-latte') || CONFIG.MENU_ITEMS[0];
+      if (featuredDrink) {
+        document.getElementById('hero-name').textContent = featuredDrink.name;
+        document.getElementById('hero-description').textContent = featuredDrink.description;
+        el.heroPrice.textContent = formatRupiah(featuredDrink.price);
+        el.heroCupArt.innerHTML = createCupIllustration(featuredDrink);
+        el.heroQuickOrderBtn.addEventListener('click', () => {
+          if (featuredDrink.inStock) {
+            openDrinkModal(featuredDrink);
+          } else {
+            showToast('Maaf, stok minuman ini sedang habis');
+          }
+        });
+      }
+    }
+
+    function renderCategoryTabs() {
+      el.categoryTabs.innerHTML = CONFIG.CATEGORIES.map((category) => {
+        const isActive = state.activeCategory === category;
+        return `
+          <button
+            type="button"
+            data-category="${category}"
+            class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition-all active:scale-95 ${
+              isActive
+                ? 'bg-deep text-white shadow-sm'
+                : 'bg-white text-charcoal/75 border border-sage/80 hover:border-matcha hover:text-deep'
+            }"
+          >
+            ${category}
+          </button>
+        `;
+      }).join('');
+
+      el.categoryTabs.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeCategory = btn.dataset.category;
+          renderCategoryTabs();
+          renderMenuGrid();
+        });
+      });
+    }
+
+    function renderMenuGrid() {
+      const drinks =
+        state.activeCategory === 'All'
+          ? CONFIG.MENU_ITEMS
+          : CONFIG.MENU_ITEMS.filter((d) => d.category === state.activeCategory);
+
+      el.menuGrid.innerHTML = drinks
+        .map((drink) => {
+          const isAvailable = drink.inStock !== false;
+          const artBackground = drink.category === 'Matcha' ? 'bg-mint border-sage/60' : 'bg-blush border-pink';
+          const badgeStyle =
+            drink.badge === 'New'
+              ? 'bg-pink text-rose border-pink'
+              : 'bg-white text-deep border-sage';
+
+          return `
+            <article
+              data-drink-id="${drink.id}"
+              class="group relative rounded-3xl border p-4 transition-all flex sm:flex-col gap-4 ${
+                isAvailable
+                  ? 'cursor-pointer bg-white border-sage/80 shadow-sm hover:shadow-md hover:border-matcha/70'
+                  : 'cursor-not-allowed bg-white/60 border-sage/60 opacity-75'
+              }"
+            >
+              <!-- Cup Product Photo Container -->
+              <div class="relative w-24 h-28 sm:w-full sm:h-48 rounded-2xl border flex items-center justify-center ${drink.image ? 'bg-[#EFECE8] border-sage/60 p-1' : `p-2 ${artBackground}`} shrink-0 overflow-hidden">
+                <div class="w-full h-full ${isAvailable ? 'group-hover:scale-105 transition-transform duration-300' : 'grayscale-[35%]'}">
+                  ${createCupIllustration(drink)}
+                </div>
+
+                ${
+                  !isAvailable
+                    ? `<span class="absolute bottom-2 left-2 right-2 text-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-charcoal/85 text-white shadow-sm">Stok Habis</span>`
+                    : drink.badge
+                    ? `<span class="absolute top-2 left-2 px-2.5 py-0.5 rounded-full text-[10px] font-bold border shadow-sm ${badgeStyle}">${drink.badge}</span>`
+                    : ''
+                }
+              </div>
+
+              <!-- Card Text & Action -->
+              <div class="flex-1 flex flex-col justify-between min-w-0">
+                <div>
+                  <p class="text-[11px] font-semibold uppercase tracking-wider text-matcha">${drink.category}</p>
+                  <h4 class="font-display font-bold text-base sm:text-lg text-charcoal leading-snug mt-0.5">${drink.name}</h4>
+                  <p class="text-xs text-charcoal/65 line-clamp-2 mt-1 leading-relaxed">${drink.description}</p>
+                </div>
+
+                <div class="mt-3 pt-2.5 border-t border-sage/50 flex items-center justify-between gap-2">
+                  <span class="text-sm font-bold ${isAvailable ? 'text-deep' : 'text-charcoal/45'}">${formatRupiah(drink.price)}</span>
+                  ${
+                    isAvailable
+                      ? `<button
+                          type="button"
+                          aria-label="Tambah ${drink.name}"
+                          class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-mint text-deep border border-sage group-hover:bg-deep group-hover:text-white group-hover:border-deep transition-colors"
+                        >
+                          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M5 12h14"/><path d="M12 5v14"/>
+                          </svg>
+                        </button>`
+                      : `<span class="text-[11px] font-semibold text-charcoal/50 bg-sage/40 px-2.5 py-1 rounded-full">Stok Habis</span>`
+                  }
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      el.menuGrid.querySelectorAll('article').forEach((card) => {
+        card.addEventListener('click', () => {
+          const drink = CONFIG.MENU_ITEMS.find((d) => d.id === card.dataset.drinkId);
+          if (!drink) return;
+          if (drink.inStock === false) {
+            showToast(`${drink.name} sedang Stok Habis`);
+            return;
+          }
+          openDrinkModal(drink);
+        });
+      });
+    }
+
+    function openDrinkModal(drink) {
+      state.selectedDrink = drink;
+      state.modal = {
+        milkIndex: 0,
+        selectedClouds: [],
+        sugar: 'Normal (100%)',
+        ice: 'Normal Ice',
+        quantity: 1,
+        note: '',
+      };
+
+      el.modalDrinkArt.innerHTML = createCupIllustration(drink);
+      el.modalDrinkCategory.textContent = drink.category;
+      el.modalDrinkName.textContent = drink.name;
+      el.modalDrinkBasePrice.textContent = formatRupiah(drink.price);
+      el.modalDrinkDesc.textContent = drink.description;
+      el.modalNoteInput.value = '';
+
+      renderModalOptions();
+      el.drinkModal.classList.remove('hidden');
+      el.drinkModal.classList.add('flex');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closeDrinkModal() {
+      el.drinkModal.classList.add('hidden');
+      el.drinkModal.classList.remove('flex');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    function getCurrentUnitPrice() {
+      if (!state.selectedDrink) return 0;
+      const milkDelta = CONFIG.ADDONS.milks[state.modal.milkIndex].priceDelta;
+      const cloudDelta = state.modal.selectedClouds.reduce(
+        (sum, idx) => sum + CONFIG.ADDONS.clouds[idx].priceDelta,
+        0
+      );
+      return state.selectedDrink.price + milkDelta + cloudDelta;
+    }
+
+    function renderModalOptions() {
+      // Milk Option
+      el.optionMilk.innerHTML = CONFIG.ADDONS.milks.map((milk, idx) => {
+        const active = state.modal.milkIndex === idx;
+        return `
+          <button
+            type="button"
+            data-milk-idx="${idx}"
+            class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-xs font-semibold transition-all ${
+              active
+                ? 'border-deep bg-deep/10 text-deep'
+                : 'border-sage bg-white text-charcoal/80 hover:border-matcha'
+            }"
+          >
+            <span>${milk.label}</span>
+            <span class="text-[11px] font-medium ${active ? 'text-deep' : 'text-charcoal/55'}">
+              ${milk.priceDelta > 0 ? `+${formatRupiah(milk.priceDelta)}` : '+Rp 0'}
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      el.optionMilk.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.modal.milkIndex = Number(btn.dataset.milkIdx);
+          renderModalOptions();
+        });
+      });
+
+      // Cloud Add-ons (customers can select either, both, or neither)
+      el.optionAddon.innerHTML = CONFIG.ADDONS.clouds.map((cloud, idx) => {
+        const active = state.modal.selectedClouds.includes(idx);
+        return `
+          <button
+            type="button"
+            aria-pressed="${active}"
+            data-cloud-idx="${idx}"
+            class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border text-xs font-semibold transition-all ${
+              active
+                ? 'border-deep bg-deep/10 text-deep'
+                : 'border-sage bg-white text-charcoal/80 hover:border-matcha'
+            }"
+          >
+            <span class="flex items-center gap-2">
+              <span class="w-4 h-4 rounded-md border flex items-center justify-center transition-colors ${
+                active ? 'bg-deep border-deep text-white' : 'border-sage bg-blush text-transparent'
+              }">
+                <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+              </span>
+              <span>${cloud.label}</span>
+            </span>
+            <span class="text-[11px] font-medium ${active ? 'text-deep' : 'text-charcoal/55'}">
+              +${formatRupiah(cloud.priceDelta)}
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      el.optionAddon.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.cloudIdx);
+          const pos = state.modal.selectedClouds.indexOf(idx);
+          if (pos > -1) {
+            state.modal.selectedClouds.splice(pos, 1);
+          } else {
+            state.modal.selectedClouds.push(idx);
+            state.modal.selectedClouds.sort((a, b) => a - b);
+          }
+          renderModalOptions();
+        });
+      });
+
+      // Sugar Level
+      el.optionSugar.innerHTML = CONFIG.ADDONS.sugars.map((sugar) => {
+        const active = state.modal.sugar === sugar;
+        return `
+          <button
+            type="button"
+            data-sugar="${sugar}"
+            class="py-2 px-2 rounded-xl border text-[11px] font-semibold transition-all ${
+              active
+                ? 'border-deep bg-deep text-white'
+                : 'border-sage bg-white text-charcoal/80 hover:border-matcha'
+            }"
+          >
+            ${sugar}
+          </button>
+        `;
+      }).join('');
+
+      el.optionSugar.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.modal.sugar = btn.dataset.sugar;
+          renderModalOptions();
+        });
+      });
+
+      // Ice Level
+      el.optionIce.innerHTML = CONFIG.ADDONS.ices.map((ice) => {
+        const active = state.modal.ice === ice;
+        return `
+          <button
+            type="button"
+            data-ice="${ice}"
+            class="py-2 px-2 rounded-xl border text-xs font-semibold transition-all ${
+              active
+                ? 'border-deep bg-deep text-white'
+                : 'border-sage bg-white text-charcoal/80 hover:border-matcha'
+            }"
+          >
+            ${ice}
+          </button>
+        `;
+      }).join('');
+
+      el.optionIce.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.modal.ice = btn.dataset.ice;
+          renderModalOptions();
+        });
+      });
+
+      // Quantity & Live Rupiah Price Button
+      el.modalQtyValue.textContent = state.modal.quantity;
+      const total = getCurrentUnitPrice() * state.modal.quantity;
+      el.modalAddBtnText.textContent = `Tambah ke Keranjang — ${formatRupiah(total)}`;
+    }
+
+    function addCurrentDrinkToCart() {
+      if (!state.selectedDrink) return;
+      const milk = CONFIG.ADDONS.milks[state.modal.milkIndex];
+      const selectedCloudLabels = state.modal.selectedClouds
+        .slice()
+        .sort((a, b) => a - b)
+        .map((idx) => CONFIG.ADDONS.clouds[idx].label);
+      const addonSummary = selectedCloudLabels.length > 0 ? selectedCloudLabels.join(', ') : 'None';
+      const unitPrice = getCurrentUnitPrice();
+      const note = el.modalNoteInput.value.trim();
+
+      state.cart.push({
+        uid: Date.now() + Math.random().toString(16).slice(2),
+        name: state.selectedDrink.name,
+        milk: milk.label,
+        addon: addonSummary,
+        sugar: state.modal.sugar,
+        ice: state.modal.ice,
+        note,
+        unitPrice,
+        quantity: state.modal.quantity,
+      });
+
+      closeDrinkModal();
+      renderCart();
+      showToast(`${state.modal.quantity}× ${state.selectedDrink.name} masuk keranjang`);
+    }
+
+    function getCartTotals() {
+      const itemCount = state.cart.reduce((sum, item) => sum + item.quantity, 0);
+      const subtotal = state.cart.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+      return { itemCount, subtotal };
+    }
+
+    function renderCart() {
+      const { itemCount, subtotal } = getCartTotals();
+
+      el.cartCountBadge.textContent = itemCount;
+      el.floatingCartCount.textContent = itemCount;
+      el.floatingCartTotal.textContent = formatRupiah(subtotal);
+      el.cartSubtotal.textContent = formatRupiah(subtotal);
+
+      if (itemCount > 0) {
+        el.floatingCartBar.classList.remove('hidden');
+        el.cartEmptyState.classList.add('hidden');
+        el.cartItemsList.classList.remove('hidden');
+        el.checkoutForm.classList.remove('hidden');
+        el.cartFooter.classList.remove('hidden');
+      } else {
+        el.floatingCartBar.classList.add('hidden');
+        el.cartEmptyState.classList.remove('hidden');
+        el.cartItemsList.classList.add('hidden');
+        el.checkoutForm.classList.add('hidden');
+        el.cartFooter.classList.add('hidden');
+      }
+
+      el.cartItemsList.innerHTML = state.cart
+        .map((item) => {
+          const addonText = item.addon && item.addon !== 'None' ? ` • ${item.addon}` : '';
+          return `
+            <div class="bg-white rounded-2xl border border-sage/80 p-3.5 shadow-sm">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <h5 class="font-semibold text-sm text-charcoal leading-snug">${item.name}</h5>
+                  <p class="text-[11px] text-charcoal/65 mt-0.5 leading-relaxed">
+                    ${item.milk}${addonText} • ${item.sugar} • ${item.ice}
+                  </p>
+                  ${
+                    item.note
+                      ? `<p class="text-[11px] italic text-matcha mt-1">Catatan: "${item.note}"</p>`
+                      : ''
+                  }
+                </div>
+                <button
+                  type="button"
+                  data-remove-uid="${item.uid}"
+                  aria-label="Hapus ${item.name}"
+                  class="p-1.5 rounded-full text-charcoal/45 hover:text-red-600 hover:bg-red-50 transition-colors shrink-0"
+                >
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="mt-3 flex items-center justify-between">
+                <div class="inline-flex items-center rounded-full border border-sage bg-blush p-0.5">
+                  <button
+                    type="button"
+                    data-dec-uid="${item.uid}"
+                    class="w-7 h-7 rounded-full flex items-center justify-center text-charcoal hover:bg-sage/60 transition"
+                  >
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/></svg>
+                  </button>
+                  <span class="w-7 text-center text-xs font-bold text-charcoal">${item.quantity}</span>
+                  <button
+                    type="button"
+                    data-inc-uid="${item.uid}"
+                    class="w-7 h-7 rounded-full flex items-center justify-center text-charcoal hover:bg-sage/60 transition"
+                  >
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                  </button>
+                </div>
+                <span class="text-sm font-bold text-charcoal">${formatRupiah(item.unitPrice * item.quantity)}</span>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      el.cartItemsList.querySelectorAll('[data-inc-uid]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = state.cart.find((i) => i.uid === btn.dataset.incUid);
+          if (item) {
+            item.quantity += 1;
+            renderCart();
+          }
+        });
+      });
+
+      el.cartItemsList.querySelectorAll('[data-dec-uid]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = state.cart.findIndex((i) => i.uid === btn.dataset.decUid);
+          if (idx > -1) {
+            if (state.cart[idx].quantity > 1) {
+              state.cart[idx].quantity -= 1;
+            } else {
+              state.cart.splice(idx, 1);
+            }
+            renderCart();
+          }
+        });
+      });
+
+      el.cartItemsList.querySelectorAll('[data-remove-uid]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.cart = state.cart.filter((i) => i.uid !== btn.dataset.removeUid);
+          renderCart();
+        });
+      });
+    }
+
+    function openCartDrawer() {
+      el.cartDrawer.classList.remove('hidden');
+      el.cartDrawer.classList.add('flex');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closeCartDrawer() {
+      el.cartDrawer.classList.add('hidden');
+      el.cartDrawer.classList.remove('flex');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    function buildWhatsAppMessage() {
+      const name = el.customerName.value.trim();
+      const fulfillment = el.fulfillmentInput.value.trim();
+      const { subtotal } = getCartTotals();
+
+      const lines = [
+        `Halo *${CONFIG.BRAND_NAME}*! 🍵`,
+        `Saya mau pesan minuman:`,
+        ``,
+      ];
+
+      state.cart.forEach((item, idx) => {
+        const addonText = item.addon && item.addon !== 'None' ? ` | ${item.addon}` : '';
+        lines.push(`${idx + 1}. *${item.name}* (${item.quantity}x) — ${formatRupiah(item.unitPrice * item.quantity)}`);
+        lines.push(`   • ${item.milk}${addonText} | ${item.sugar} | ${item.ice}`);
+        if (item.note) {
+          lines.push(`   • Catatan: ${item.note}`);
+        }
+      });
+
+      lines.push(``);
+      lines.push(`*Subtotal: ${formatRupiah(subtotal)}*`);
+      lines.push(`------------------------`);
+      lines.push(`Nama: ${name}`);
+      lines.push(`Order Type: ${state.checkout.orderType}`);
+      if (fulfillment) {
+        lines.push(`${state.checkout.orderType === 'Delivery' ? 'Alamat / Area' : 'Info Pickup'}: ${fulfillment}`);
+      }
+      lines.push(`Payment: ${state.checkout.payment}`);
+      lines.push(``);
+      lines.push(`Mohon info ketersediaan & total akhirnya ya. Terima kasih! 🙏`);
+
+      return lines.join('\n');
+    }
+
+    /**
+     * Standard EMVCo / Bank Indonesia CRC16-CCITT (FALSE) checksum
+     */
+    function calcCrc16(str) {
+      let crc = 0xffff;
+      for (let i = 0; i < str.length; i++) {
+        crc ^= str.charCodeAt(i) << 8;
+        for (let j = 0; j < 8; j++) {
+          crc = (crc & 0x8000) !== 0 ? ((crc << 1) ^ 0x1021) : (crc << 1);
+          crc &= 0xffff;
+        }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, '0');
+    }
+
+    /**
+     * Parse top-level EMVCo TLV tags from a QRIS string
+     */
+    function parseTlv(qris) {
+      const tags = [];
+      let i = 0;
+      while (i + 4 <= qris.length) {
+        const tag = qris.slice(i, i + 2);
+        const len = parseInt(qris.slice(i + 2, i + 4), 10);
+        if (Number.isNaN(len) || i + 4 + len > qris.length) {
+          throw new Error('Format string QRIS tidak valid.');
+        }
+        const value = qris.slice(i + 4, i + 4 + len);
+        tags.push({ tag, value });
+        i += 4 + len;
+      }
+      return tags;
+    }
+
+    /**
+     * Convert a static QRIS string into a dynamic QRIS string with locked integer IDR amount
+     */
+    let qrisMode = 'static-amount';
+
+    function convertStaticToDynamicQris(staticQris, amount, mode = 'static-amount') {
+      const clean = String(staticQris || '').trim();
+      if (!clean.startsWith('000201')) {
+        throw new Error('String QRIS harus dimulai dengan 000201.');
+      }
+
+      const crcIdx = clean.lastIndexOf('6304');
+      const payloadWithoutCrc = crcIdx !== -1 ? clean.slice(0, crcIdx) : clean;
+      const tags = parseTlv(payloadWithoutCrc);
+      const merchantEntry = tags.find((t) => t.tag === '59');
+      const merchantName = merchantEntry ? merchantEntry.value : '';
+
+      if (mode === 'original') {
+        return { dynamicQris: clean, merchantName };
+      }
+
+      const amountStr = String(Math.round(Number(amount) || 0));
+      const outTags = [];
+      let hasTag54 = false;
+
+      for (const entry of tags) {
+        if (entry.tag === '63') continue;
+        if (entry.tag === '01') {
+          outTags.push({ tag: '01', value: mode === 'dynamic' ? '12' : '11' });
+          continue;
+        }
+        if (entry.tag === '54') {
+          outTags.push({ tag: '54', value: amountStr });
+          hasTag54 = true;
+          continue;
+        }
+        outTags.push(entry);
+        if (entry.tag === '53' && !hasTag54) {
+          outTags.push({ tag: '54', value: amountStr });
+          hasTag54 = true;
+        }
+      }
+
+      if (!hasTag54) {
+        outTags.push({ tag: '54', value: amountStr });
+      }
+
+      const rebuilt =
+        outTags
+          .map((t) => `${t.tag}${String(t.value.length).padStart(2, '0')}${t.value}`)
+          .join('') + '6304';
+
+      const crc = calcCrc16(rebuilt);
+      return { dynamicQris: rebuilt + crc, merchantName };
+    }
+
+    let currentOrderId = '';
+    const activeStaticQris = CONFIG.STATIC_QRIS;
+
+    function renderDynamicQris(staticStr, amount) {
+      el.qrisCanvas.innerHTML = '';
+      el.qrisErrorBox.classList.add('hidden');
+      el.qrisMerchantName.classList.add('hidden');
+      el.qrisDownloadBtn.classList.add('hidden');
+
+      if (!staticStr || !staticStr.trim()) {
+        el.qrisCanvas.classList.add('hidden');
+        el.qrisEmptyHint.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        const { dynamicQris, merchantName } = convertStaticToDynamicQris(staticStr, amount, qrisMode);
+        el.qrisEmptyHint.classList.add('hidden');
+        el.qrisCanvas.classList.remove('hidden');
+
+        if (merchantName) {
+          el.qrisMerchantName.textContent = `${merchantName} • NMID: ID1026652981196`;
+          el.qrisMerchantName.classList.remove('hidden');
+        }
+
+        MiniQR.renderToCanvas(el.qrisCanvas, dynamicQris, 224, 4);
+
+        el.qrisDownloadBtn.classList.remove('hidden');
+      } catch (err) {
+        el.qrisCanvas.classList.add('hidden');
+        el.qrisEmptyHint.classList.remove('hidden');
+        el.qrisErrorBox.textContent = err.message || 'String QRIS tidak valid.';
+        el.qrisErrorBox.classList.remove('hidden');
+      }
+    }
+
+    function buildOrderPayload(orderId, statusLabel) {
+      const { subtotal } = getCartTotals();
+      const itemsSummary = state.cart
+        .map((item) => {
+          const addon = item.addon && item.addon !== 'None' ? `, ${item.addon}` : '';
+          const note = item.note ? ` [Catatan: ${item.note}]` : '';
+          return `${item.quantity}x ${item.name} (${item.milk}${addon}, ${item.sugar}, ${item.ice})${note}`;
+        })
+        .join('\n');
+
+      return {
+        orderId,
+        timestamp: new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }),
+        customerName: el.customerName.value.trim(),
+        orderType: state.checkout.orderType,
+        fulfillmentInfo: el.fulfillmentInput.value.trim(),
+        paymentMethod: state.checkout.payment,
+        items: itemsSummary,
+        total: subtotal,
+        status: statusLabel,
+      };
+    }
+
+    function logOrderToSheet(payload) {
+      if (!CONFIG.GOOGLE_SHEET_WEBHOOK_URL) return;
+      // Using text/plain + no-cors avoids CORS preflight errors on Google Apps Script Web Apps
+      fetch(CONFIG.GOOGLE_SHEET_WEBHOOK_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+      }).catch((err) => console.warn('Google Sheets log skipped:', err));
+    }
+
+    function openQrisModal() {
+      const { subtotal } = getCartTotals();
+      currentOrderId = 'MP-' + Date.now().toString().slice(-6);
+      el.qrisOrderId.textContent = `Order ID: ${currentOrderId}`;
+      el.qrisAmount.textContent = formatRupiah(subtotal);
+
+      const waMsg =
+        buildWhatsAppMessage() +
+        `\n\nOrder ID: ${currentOrderId}\n*Saya sudah transfer/scan QRIS sebesar ${formatRupiah(subtotal)}. Bukti bayar saya lampirkan di bawah ya!*`;
+      el.qrisConfirmWaLink.href = `https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(waMsg)}`;
+
+      logOrderToSheet(buildOrderPayload(currentOrderId, 'Menunggu Bayar (QRIS)'));
+      renderDynamicQris(activeStaticQris, subtotal);
+      el.qrisModal.classList.remove('hidden');
+      el.qrisModal.classList.add('flex');
+    }
+
+    function closeQrisModal() {
+      el.qrisModal.classList.add('hidden');
+      el.qrisModal.classList.remove('flex');
+    }
+
+    function handleSendWhatsApp() {
+      if (state.cart.length === 0) return;
+
+      const name = el.customerName.value.trim();
+      if (!name) {
+        el.nameError.classList.remove('hidden');
+        el.customerName.focus();
+        el.customerName.classList.add('border-red-500');
+        return;
+      }
+
+      el.nameError.classList.add('hidden');
+      el.customerName.classList.remove('border-red-500');
+
+      if (state.checkout.payment === 'QRIS') {
+        openQrisModal();
+        return;
+      }
+
+      currentOrderId = 'MP-' + Date.now().toString().slice(-6);
+      logOrderToSheet(buildOrderPayload(currentOrderId, 'Menunggu Konfirmasi (Bank Transfer)'));
+      const message = buildWhatsAppMessage() + `\nOrder ID: ${currentOrderId}`;
+      el.waMessagePreview.textContent = message;
+      el.openWaLink.href = `https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+      el.copyWaLabel.textContent = 'Copy Pesanan';
+
+      el.waModal.classList.remove('hidden');
+      el.waModal.classList.add('flex');
+    }
+
+    function closeWaModal() {
+      el.waModal.classList.add('hidden');
+      el.waModal.classList.remove('flex');
+    }
+
+    function copyWhatsAppMessage() {
+      const text = el.waMessagePreview.textContent;
+      try {
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        el.copyWaLabel.textContent = 'Tersalin!';
+        showToast('Format pesanan berhasil disalin');
+      } catch (err) {
+        showToast('Gagal menyalin otomatis');
+      }
+    }
+
+    function bindEvents() {
+      el.openCartBtn.addEventListener('click', openCartDrawer);
+      el.floatingCartBtn.addEventListener('click', openCartDrawer);
+      el.closeCartBtn.addEventListener('click', closeCartDrawer);
+      el.cartDrawerBackdrop.addEventListener('click', closeCartDrawer);
+
+      el.closeDrinkModalBtn.addEventListener('click', closeDrinkModal);
+      el.drinkModalBackdrop.addEventListener('click', closeDrinkModal);
+
+      el.modalQtyMinus.addEventListener('click', () => {
+        if (state.modal.quantity > 1) {
+          state.modal.quantity -= 1;
+          renderModalOptions();
+        }
+      });
+
+      el.modalQtyPlus.addEventListener('click', () => {
+        state.modal.quantity += 1;
+        renderModalOptions();
+      });
+
+      el.addToOrderBtn.addEventListener('click', addCurrentDrinkToCart);
+
+      el.customerName.addEventListener('input', () => {
+        if (el.customerName.value.trim()) {
+          el.nameError.classList.add('hidden');
+          el.customerName.classList.remove('border-red-500');
+        }
+      });
+
+      document.querySelectorAll('.order-type-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.checkout.orderType = btn.dataset.orderType;
+          document.querySelectorAll('.order-type-btn').forEach((b) => {
+            const active = b.dataset.orderType === state.checkout.orderType;
+            b.className = active
+              ? 'order-type-btn py-2 rounded-lg text-xs font-semibold bg-white text-deep shadow-sm transition-all'
+              : 'order-type-btn py-2 rounded-lg text-xs font-semibold text-charcoal/70 hover:text-charcoal transition-all';
+          });
+          if (state.checkout.orderType === 'Delivery') {
+            el.fulfillmentLabel.textContent = 'Alamat / Area Pengiriman (Opsional)';
+            el.fulfillmentInput.placeholder = 'Contoh: Jl. Melati No. 12, Jakarta Selatan';
+          } else {
+            el.fulfillmentLabel.textContent = 'Jam Pickup / Catatan (Opsional)';
+            el.fulfillmentInput.placeholder = 'Contoh: Ambil jam 16.30';
+          }
+        });
+      });
+
+      document.querySelectorAll('.payment-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.checkout.payment = btn.dataset.payment;
+          document.querySelectorAll('.payment-btn').forEach((b) => {
+            const active = b.dataset.payment === state.checkout.payment;
+            b.className = active
+              ? 'payment-btn py-2.5 px-3 rounded-xl text-xs font-semibold border border-deep bg-deep/10 text-deep transition-all'
+              : 'payment-btn py-2.5 px-3 rounded-xl text-xs font-semibold border border-sage bg-white text-charcoal/75 hover:border-matcha transition-all';
+          });
+          el.checkoutBtnLabel.textContent =
+            state.checkout.payment === 'QRIS'
+              ? 'Buat QRIS & Checkout'
+              : 'Checkout via WhatsApp';
+        });
+      });
+
+      el.sendWaBtn.addEventListener('click', handleSendWhatsApp);
+      el.closeWaModalBtn.addEventListener('click', closeWaModal);
+      el.waModalBackdrop.addEventListener('click', closeWaModal);
+      el.copyWaBtn.addEventListener('click', copyWhatsAppMessage);
+      el.closeQrisModalBtn.addEventListener('click', closeQrisModal);
+      el.qrisModalBackdrop.addEventListener('click', closeQrisModal);
+
+
+      el.qrisConfirmWaLink.addEventListener('click', () => {
+        if (currentOrderId) {
+          logOrderToSheet({
+            action: 'update_status',
+            orderId: currentOrderId,
+            status: 'Konfirmasi WA Dikirim (Cek Bukti Bayar)',
+          });
+        }
+      });
+      el.qrisDownloadBtn.addEventListener('click', () => {
+        const srcCanvas = el.qrisCanvas.querySelector('canvas');
+        if (!srcCanvas) return;
+        const a = document.createElement('a');
+        a.href = srcCanvas.toDataURL('image/png');
+        a.download = `${currentOrderId || 'mini-pause'}-qris.png`;
+        a.click();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (!el.qrisModal.classList.contains('hidden')) closeQrisModal();
+          else if (!el.waModal.classList.contains('hidden')) closeWaModal();
+          else if (!el.drinkModal.classList.contains('hidden')) closeDrinkModal();
+          else if (!el.cartDrawer.classList.contains('hidden')) closeCartDrawer();
+        }
+      });
+    }
+
+    // Initialize App
+    initBrandAndHero();
+    renderCategoryTabs();
+    renderMenuGrid();
+    renderCart();
+    bindEvents();
+  </script>
+</body>
+</html>
